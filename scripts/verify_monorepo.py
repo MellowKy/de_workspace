@@ -1,4 +1,5 @@
 import pathlib
+import shutil
 import subprocess
 import sys
 
@@ -51,23 +52,26 @@ def main():
     )
     run_step(
         "dbt Dimensional Modeling",
-        "cd 03_projects/02_elt_duckdb_dbt && uv run --no-project dbt run --profiles-dir ~/.dbt",
+        "cd 03_projects/02_elt_duckdb_dbt && uv run --no-project dbt run --profiles-dir .",
     )
     run_step(
         "dbt Data Assertions",
-        "cd 03_projects/02_elt_duckdb_dbt && uv run --no-project dbt test --profiles-dir ~/.dbt",
+        "cd 03_projects/02_elt_duckdb_dbt && uv run --no-project dbt test --profiles-dir .",
     )
     run_step(
         "Dagster SDA & Qdrant Catalog",
         "uv run --no-project dagster asset materialize --select '*' -f 03_projects/06_dagster_orchestration/repository.py",
     )
-    run_step(
-        "Terraform Infrastructure Code",
-        "cd 03_projects/03_devops_terraform_cicd && terraform validate",
-    )
+    if shutil.which("terraform"):
+        run_step(
+            "Terraform Infrastructure Code",
+            "cd 03_projects/03_devops_terraform_cicd && terraform validate",
+        )
+    else:
+        print("[SKIP] Terraform not installed; skipping validate gate.")
     run_step(
         "AI Vector Catalog Search",
-        "uv run --no-project python3 scripts/ai_catalog_query.py --query 'user`activity'",
+        "uv run --no-project python3 scripts/ai_catalog_query.py --query 'user activity'",
     )
 
     print("==================================================")

@@ -1,0 +1,6 @@
+analytics_warehouse:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: '../../.data_scratch/analytics_lakehouse.duckdb'
